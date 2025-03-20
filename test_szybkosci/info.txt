@@ -1,0 +1,38 @@
+
+Porównywany język: Python
+Problem: Dane dwie macierze kwadratowe A, B rozmiaru nxn. Znajduje trace macierzy AB (zlozonosc O(n^3)).
+Środowisko: Linux 6.1.0-31-amd64 x86_64
+Wersja Javy: javac 17.0.14
+Wersja Pythona: Python 3.11.2
+
+Czasy mierzone z poziomu systemu operacyjnego na testach losowych (wynik z dzialania test_times.sh) - nazwa pliku zawiera wielkosc macierzy:
+
+a) uruchomienie z java Matmul (bez flag)
+
+Testing testy/n100.in
+Python time (s): 0,732
+Java time (s): 0,121
+Testing testy/n200.in
+Python time (s): 5,081
+Java time (s): 0,121
+Testing testy/n500.in
+Python time (s): 74,601
+Java time (s): 0,350
+
+b) uruchomienie z flagami -Xcomp -Xdiag (teraz juz tylko czasy Javy):
+
+Testing testy/n100.in
+Java time (s): 1,250
+Testing testy/n200.in
+Java time (s): 1,530
+Testing testy/n500.in
+Java time (s): 1,666
+
+c) uruchomienie z flagami -Xcomp -Xdiag
+
+Testing testy/n100.in
+Java time (s): 0,190
+Testing testy/n200.in
+Java time (s): 0,784
+Testing testy/n500.in
+Java time (s): 7,412
