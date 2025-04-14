@@ -80,6 +80,14 @@ public class Date {
         return false;
     }
 
+    public int NumberDaysInYear(int year){
+        if (IsLeapYear(year)){
+            return 366;
+        } else {
+            return 365;
+        }
+    }
+
     // Returns the number of days in the month
     public int NumberDaysInMonth(int month){
         assert(month >= 1 && month <= 12);
@@ -163,10 +171,7 @@ public class Date {
         }
         // Add full years
         while (curr.getYear() != date.getYear()){
-            days += 365;
-            if (curr.IsLeapYear(curr.getYear())){
-                days++;
-            }
+            days += NumberDaysInYear(curr.getYear());
             curr.year++;
         }
         // Add days until we reach the final date
