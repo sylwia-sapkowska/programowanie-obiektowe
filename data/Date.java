@@ -4,7 +4,8 @@ public class Date {
     public Date(int day, int month, int year) {
         assert(day > 0 && day <= 31);
         assert(month > 0 && month <= 12);
-        // Year is not checked, as it can be negative (BC)
+        // The world certainly did not exist before 4000 BC.
+        assert(year >= -4000 && year <= 4000); 
         this.day = day;
         this.month = month;
         this.year = year;
@@ -50,10 +51,10 @@ public class Date {
     // Checks if the year is a leap year
     // A year is a leap year if it is divisible by 4, but not divisible by 100, 
     // unless it is also divisible by 400
-    public boolean IsLeapYear(int year) {
-        if (year % 4 == 0) {
-            if (year % 100 == 0) {
-                return year % 400 == 0;
+    public static boolean isLeapYear(int curr_year) {
+        if (curr_year % 4 == 0) {
+            if (curr_year % 100 == 0) {
+                return curr_year % 400 == 0;
             }
             return true;
         }
@@ -61,13 +62,13 @@ public class Date {
     }
 
     // Checks if dates are equal
-    public boolean AreDatesEqual(Date date) {
+    public boolean areDatesEqual(Date date) {
         return this.day == date.getDay() && this.month == date.getMonth() && 
             this.year == date.getYear();
     }
 
     // Returns true if this object's date is earlier than the date given in the parameter
-    public boolean IsEarlier(Date date) {
+    public boolean isEarlier(Date date) {
         if (this.year < date.getYear()) {
             return true;
         } else if (this.year == date.getYear()) {
@@ -80,8 +81,8 @@ public class Date {
         return false;
     }
 
-    public int NumberDaysInYear(int year){
-        if (IsLeapYear(year)){
+    public static int numberDaysInYear(int curr_year){
+        if (isLeapYear(curr_year)){
             return 366;
         } else {
             return 365;
@@ -89,22 +90,22 @@ public class Date {
     }
 
     // Returns the number of days in the month
-    public int NumberDaysInMonth(int month){
-        assert(month >= 1 && month <= 12);
-        switch (month) {
+    public static int numberDaysInMonth(int curr_month, int curr_year){
+        assert(curr_month >= 1 && curr_month <= 12);
+        switch (curr_month) {
             case 4: case 6: case 9: case 11: // April, June, September, November
                 return 30;
             case 2: // February
-                return IsLeapYear(year) ? 29 : 28;
+                return isLeapYear(curr_year) ? 29 : 28;
             default: // Other months
                 return 31; 
         }
     }
 
     // Returns the next date (tomorrow)
-    public Date NextDate() {
+    public Date nextDate() {
         Date nextDate = new Date(day, month, year);
-        if (day < NumberDaysInMonth(month)) {
+        if (day < numberDaysInMonth(month, year)) {
             nextDate.day++;
         } else {
             nextDate.day = 1;
@@ -119,7 +120,7 @@ public class Date {
     }
 
     // Returns the previous date (yesterday)
-    public Date PreviousDate() { 
+    public Date previousDate() { 
         Date previousDate = new Date(day, month, year);
         if (day > 1) {
             previousDate.day--;
@@ -130,7 +131,7 @@ public class Date {
                 previousDate.month = 12;
                 previousDate.year--;
             }
-            previousDate.day = NumberDaysInMonth(previousDate.month);
+            previousDate.day = numberDaysInMonth(previousDate.month, previousDate.year);
         }
         return previousDate;
     }
@@ -138,24 +139,24 @@ public class Date {
     // Shifts the date by n days
     // If n is positive, it shifts the date forward
     // If n is negative, it shifts the date backward
-    public Date ShiftDate(int n){
+    public Date shiftDate(int n){
         Date newDate = new Date(day, month, year);
         if (n > 0){
             for (int i = 0; i < n; i++){
-                newDate = newDate.NextDate();
+                newDate = newDate.nextDate();
             }
         } else {
             for (int i = 0; i < -n; i++){
-                newDate = newDate.PreviousDate();
+                newDate = newDate.previousDate();
             }
         }
         return newDate;
     }
 
     // Returns the number of days between two dates (inclusive) as an absolute value
-    public int NumberOfDaysBetween(Date date){
+    public int numberOfDaysBetween(Date date){
         Date curr = new Date(day, month, year);
-        if (curr.IsEarlier(date) == false) {
+        if (curr.isEarlier(date) == false) {
             Date temp = curr;
             curr = date;
             date = temp;
@@ -166,17 +167,17 @@ public class Date {
         if (curr.getYear() != date.getYear()){
             while (curr.getDay() != 1 || curr.getMonth() != 1){
                 days++;
-                curr = curr.NextDate();
+                curr = curr.nextDate();
             }
         }
         // Add full years
         while (curr.getYear() != date.getYear()){
-            days += NumberDaysInYear(curr.getYear());
+            days += numberDaysInYear(curr.getYear());
             curr.year++;
         }
         // Add days until we reach the final date
-        while (curr.IsEarlier(date)){
-            curr = curr.NextDate();
+        while (curr.isEarlier(date)){
+            curr = curr.nextDate();
             days++;
         }
         return days + 1; // +1 to include the the last date
@@ -195,34 +196,37 @@ public class Date {
         System.out.println("Month: " + date3.getStringMonth());
         System.out.println("Year: " + date3.getYear());
 
-        System.out.println("Is 2020 a leap year? " + date.IsLeapYear(2020));
-        System.out.println("Is 2021 a leap year? " + date.IsLeapYear(2021));
-        System.out.println("Is 2000 a leap year? " + date.IsLeapYear(2000));
-        System.out.println("Is 1900 a leap year? " + date.IsLeapYear(1900));     
+        System.out.println("Is 2020 a leap year? " + isLeapYear(2020));
+        System.out.println("Is 2021 a leap year? " + isLeapYear(2021));
+        System.out.println("Is 2000 a leap year? " + isLeapYear(2000));
+        System.out.println("Is 1900 a leap year? " + isLeapYear(1900));     
         
         
-        System.out.println("Are dates equal? " + date.AreDatesEqual(date2));
-        System.out.println("Is date " + date + " earlier than " + date2 + "? " + date.IsEarlier(date2));
-        System.out.println("Is date " + date4 + " earlier than " + date6 + "? " + date4.IsEarlier(date6));
-        System.out.println("Is date " + date5 + " earlier than " + date6 + "? " + date5.IsEarlier(date6));
+        System.out.println("Are dates " + date + " " + date2 + " equal? " + date.areDatesEqual(date2));
+        System.out.println("Are dates " + date + " " + date + " equal? " + date.areDatesEqual(date));
+        System.out.println("Is date " + date + " earlier than " + date2 + "? " + date.isEarlier(date2));
+        System.out.println("Is date " + date4 + " earlier than " + date6 + "? " + date4.isEarlier(date6));
+        System.out.println("Is date " + date5 + " earlier than " + date6 + "? " + date5.isEarlier(date6));
 
-        System.out.println("Number of days in February in " + date.getYear() + ": " + date.NumberDaysInMonth(2));
-        System.out.println("Number of days in February in " + date4.getYear() + ": " + date4.NumberDaysInMonth(2));
+        System.out.println("Number of days in February in " + date.getYear() + ": " + numberDaysInMonth(2, date.getYear()));
+        System.out.println("Number of days in February in " + date4.getYear() + ": " + numberDaysInMonth(2, date4.getYear()));
 
-        System.out.println("Next date of " + date + ": " + date.NextDate());
-        System.out.println("Next date of " + date2 + ": " + date2.NextDate());
+        System.out.println("Next date of " + date + ": " + date.nextDate());
+        System.out.println("Next date of " + date2 + ": " + date2.nextDate());
     
-        System.out.println("Previous date of " + date6 + ": " + date6.PreviousDate());
-        System.out.println("Previous date of " + date5 + ": " + date5.PreviousDate());
+        System.out.println("Previous date of " + date6 + ": " + date6.previousDate());
+        System.out.println("Previous date of " + date5 + ": " + date5.previousDate());
     
-        System.out.println("Shift date of " + date + " by 7208 days: " + date.ShiftDate(7208));
-        System.out.println("Shift date of " + date4 + " by -376 days: " + date4.ShiftDate(-376));
+        System.out.println("Shift date of " + date + " by 7208 days: " + date.shiftDate(7208));
+        System.out.println("Shift date of " + date4 + " by -376 days: " + date4.shiftDate(-376));
 
-        System.out.println("Days between " + date + " and " + date2 + ": " + date.NumberOfDaysBetween(date2));
-        System.out.println("Days between " + date2 + " and " + date + ": " + date2.NumberOfDaysBetween(date));
+        System.out.println("Days between " + date + " and " + date2 + ": " + date.numberOfDaysBetween(date2));
+        System.out.println("Days between " + date2 + " and " + date + ": " + date2.numberOfDaysBetween(date));
 
-        System.out.println("Days between " + date4 + " and " + date6 + ": " + date4.NumberOfDaysBetween(date6));
-        System.out.println("Days between " + date5 + " and " + date5.NextDate() + ": " + date5.NumberOfDaysBetween(date5.NextDate()));
-        System.out.println("Days between " + date5 + " and " + date5.PreviousDate() + ": " + date5.NumberOfDaysBetween(date5.PreviousDate()));
+        System.out.println("Days between " + date4 + " and " + date6 + ": " + date4.numberOfDaysBetween(date6));
+        System.out.println("Days between " + date5 + " and " + date5.nextDate() + ": " + date5.numberOfDaysBetween(date5.nextDate()));
+        System.out.println("Days between " + date5 + " and " + date5.previousDate() + ": " + date5.numberOfDaysBetween(date5.previousDate()));
+        System.out.println("Days between " + date5 + " and " + date5 + ": " + date5.numberOfDaysBetween(date5));
+    
     }
 }
