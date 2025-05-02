@@ -56,9 +56,10 @@ public class Onp {
         }
     }
 
+    // Sample input is in file test.in 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-        do {
+        while (scanner.hasNextLine()) { 
             String expression = scanner.nextLine();
             if (expression.isEmpty()) {
                 break;
@@ -69,7 +70,7 @@ public class Onp {
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
             }
-        } while (scanner.hasNextLine());
+        } 
         scanner.close();
     }
 }
