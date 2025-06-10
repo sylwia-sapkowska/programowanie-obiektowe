@@ -58,11 +58,11 @@ public class Blankiet {
         return kopiaZakładów;
     }
 
-    public int dajLiczbęLosowań() {
+    int dajLiczbęLosowań() {
         return liczbaLosowań;
     }
 
-    public int dajLiczbęZakładów() {
+    int dajLiczbęZakładów() {
         return zakłady.size();
     }
 

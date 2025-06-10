@@ -61,34 +61,32 @@ class Pula {
     // Metoda do przekazywania środków na nagrodę
     // Przyjmuje kwotę środków na nagrodę oraz jej część, która zostaje tu przekazana
     // Oblicza kwotę wygranej oraz aktualizuje
-    void przekażŚrodkiObliczWygraną(Kwota środkiNaNagrodę, Kwota ilePrzekazano) {
+    void obliczWygraną(Kwota środkiNaNagrodę) {
         if (środkiNaNagrodę == null || środkiNaNagrodę.znak() == -1) {
             throw new NieprawidłowaKwotaException("Środki na nagrodę nie mogą być null lub ujemne.");
         }
-        if (ilePrzekazano == null || ilePrzekazano.znak() == -1) {
-            throw new NieprawidłowaKwotaException("Kwota do przekazania nie może być null lub ujemna.");
+        // przekazujemy środki z I puli do kumulacji, jeśli nikt nie wygrał
+        if (numerPuli == 1 && liczbaTrafień == 0){
+            kwotaWygranej = new Kwota(0);
+            instancjaCentrali.uzupełnijKumulację(środkiNaNagrodę);
+            return;
         }
-        łączneŚrodki.dodaj(ilePrzekazano); // Dodajemy środki do puli
-        obliczKwotęWygranej(); // Obliczamy kwotę wygranej przed dodaniem środków
+        if (liczbaTrafień == 0) {
+            kwotaWygranej = new Kwota(0);
+        } else {
+            kwotaWygranej = łączneŚrodki.podziel(liczbaTrafień);
+        }
         // Ze względu na zaokrąglanie w dół, naprawdę potrzebna kwota może być mniejsza niż ta, 
         // która została łącznie przekazana do puli.
+        
         Kwota ileNaprawdęPotrzebne = kwotaWygranej.iloczyn(liczbaTrafień);
-        if (ileNaprawdęPotrzebne.compareTo(ilePrzekazano) > 0) {
+        if (ileNaprawdęPotrzebne.compareTo(łączneŚrodki) > 0) {
             throw new NieprawidłowaKwotaException("Niemożliwe, ze względu na zaokrąglanie w dół, naprawdę potrzebna kwota może być mniejsza niż ta, " + 
                                 "która została łącznie przekazana do puli.");
         }
         łączneŚrodki = ileNaprawdęPotrzebne;
         // Aktualizujemy pozostałe środki tego losowania, które zostaną wykorzystane na inne pule nagród
         środkiNaNagrodę.odejmij(ileNaprawdęPotrzebne); // Odejmujemy środki z puli nagród
-    }
-
-    void obliczKwotęWygranej() {
-        if (liczbaTrafień == 0) {
-            kwotaWygranej = new Kwota(0);
-        } else {
-            // Wyliczamy kwotę wygranej na podstawie liczby trafień i środków w puli
-            kwotaWygranej = łączneŚrodki.podziel(liczbaTrafień);
-        }
     }
 
     void wypłaćWygraną(Gracz gracz) {

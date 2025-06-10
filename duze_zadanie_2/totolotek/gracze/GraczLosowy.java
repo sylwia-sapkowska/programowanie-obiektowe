@@ -9,7 +9,7 @@ public class GraczLosowy extends Gracz {
     private static int MAX_LICZBA_KUPONÓW = 100; // Maksymalna liczba kuponów, które gracz losowy może kupić na raz
 
     public GraczLosowy(String imię, String nazwisko, String pesel) {
-        super(imię, nazwisko, pesel);
+        super(imię, nazwisko, pesel, new Kwota(0));
         // Gracz losowy zaczyna z losową kwotą pieniędzy mniejszą niż 1 mln zł
         dodajŚrodki(new Kwota(instancjaCentrali.generatorLiczb.losujLiczbę(0, MAX_KWOTA_GRACZA_LOSOWEGO)));
     }

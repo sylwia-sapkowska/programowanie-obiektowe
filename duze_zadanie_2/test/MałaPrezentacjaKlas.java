@@ -29,7 +29,7 @@ public class MałaPrezentacjaKlas {
         System.out.println(kolektura);
 
         GraczStałoblankietowy gracz = new GraczStałoblankietowy("Sylwia", "Sapkowska", "123456789012", 
-               List.of(kolektura), 1, blankiet);
+               List.of(kolektura), 1, blankiet, new Kwota(10_000_00));
     
         System.out.println(gracz);
 

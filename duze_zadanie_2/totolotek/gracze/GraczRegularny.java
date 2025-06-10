@@ -8,8 +8,8 @@ public abstract class GraczRegularny extends Gracz {
     private List<Kolektura> ulubioneKolektury;
     private int nrOstKolektury = 0;
 
-    public GraczRegularny(String imię, String nazwisko, String pesel, List<Kolektura> ulubioneKolektury) {
-        super(imię, nazwisko, pesel);
+    public GraczRegularny(String imię, String nazwisko, String pesel, List<Kolektura> ulubioneKolektury, Kwota początkowaKwota) {
+        super(imię, nazwisko, pesel, początkowaKwota);
         this.ulubioneKolektury = ulubioneKolektury;
     }
 

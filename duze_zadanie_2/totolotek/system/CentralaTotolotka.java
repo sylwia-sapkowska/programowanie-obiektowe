@@ -15,7 +15,7 @@ public class CentralaTotolotka {
     public InterfejsLosujący generatorLiczb;
     private Kwota środkiCentrali;
     private BudżetPaństwa budżetPaństwa;
-    private Kwota pulaI;
+    private Kwota kumulacja;
     private List<Losowanie> historiaLosowań;
     private List<Kolektura> kolektury;
     private Broker broker;
@@ -29,7 +29,7 @@ public class CentralaTotolotka {
         // defaultowy generator liczb jest pseudolosowy
         this.generatorLiczb = new MaszynaLosująca();
         this.środkiCentrali = początkoweŚrodki;
-        this.pulaI = new Kwota(0); // Pula I jest początkowo zerowa
+        this.kumulacja = new Kwota(0); // Pula I jest początkowo zerowa
         this.historiaLosowań = new ArrayList<>();
         this.kolektury = new ArrayList<>();
         this.budżetPaństwa = budżetPaństwa;
@@ -70,15 +70,15 @@ public class CentralaTotolotka {
 
     // Jeśli padła szóstka, to środki z puli I są przekazywane do kumulacji.
     Kwota oddajKumulację(){
-        if (pulaI == null || pulaI.znak() == -1) {
+        if (kumulacja == null || kumulacja.znak() == -1) {
             throw new NieprawidłowaKwotaException("Pula I jest pusta lub nie została zainicjalizowana.");
         }
-        Kwota zwrot = pulaI;
-        pulaI = new Kwota(0); // Resetujemy pulę I po oddaniu
+        Kwota zwrot = kumulacja;
+        kumulacja = new Kwota(0); // Resetujemy pulę I po oddaniu
         return zwrot.kopia(); // Zwracamy środki z puli I
     }
 
-    public int dajNumerOstatniegoLosowania() {
+    int dajNumerOstatniegoLosowania() {
         return nrOstatniegoLosowania; // Zwraca numer ostatniego losowania, które się odbyło
         // jeśli nie było żadnego losowania, to zwraca 0
     }   
@@ -117,7 +117,7 @@ public class CentralaTotolotka {
         broker.powiadomOWynikachLosowania(nrOstatniegoLosowania);
     }
 
-    void przekażŚrodki(Kwota środki) {
+    void zabierzŚrodkiCentrali(Kwota środki) {
         if (środki == null || środki.znak() == -1) {
             throw new NieprawidłowaKwotaException("Środki nie mogą być null lub ujemne.");
         }
@@ -133,6 +133,13 @@ public class CentralaTotolotka {
         return środkiCentrali.kopia();
     }
 
+    void uzupełnijKumulację(Kwota kwota){
+        if (kwota == null || kwota.znak() == -1) {
+            throw new NieprawidłowaKwotaException("Kwota do uzupełnienia kumulacji nie może być null lub ujemna.");
+        }
+        kumulacja.dodaj(kwota); 
+    }
+
     public void dajŚrodkiCentrali(Kwota środki) {
         if (środki == null || środki.znak() == -1) {
             throw new NieprawidłowaKwotaException("Środki nie mogą być null lub ujemne.");
@@ -144,15 +151,15 @@ public class CentralaTotolotka {
     public String toString(){
         StringBuilder sb = new StringBuilder();
         sb.append("Centrala Totolotka:\n");
-        sb.append("Środki centrali: ").append(środkiCentrali).append("\n");
         sb.append("Zaplanowanych jest ").append(String.valueOf(historiaLosowań.size()));
         sb.append(" losowań.\n");
-        sb.append("Odbyło się ").append(String.valueOf(nrOstatniegoLosowania - 1));
+        sb.append("Odbyło się ").append(String.valueOf(nrOstatniegoLosowania));
         sb.append(" losowań.\n");
         for (Losowanie losowanie : historiaLosowań) {
             sb.append(losowanie.toString()).append("\n");
         }
-        sb.append("Obecnie kumulacja wynosi ").append(pulaI).append("\n");
+        sb.append("Środki centrali: ").append(środkiCentrali).append("\n");
+        sb.append("Obecnie kumulacja wynosi ").append(kumulacja).append("\n");
         return sb.toString();
     }
 

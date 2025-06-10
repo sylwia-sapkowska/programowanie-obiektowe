@@ -5,14 +5,16 @@ import java.util.List;
 import totolotek.system.Blankiet;
 import totolotek.system.Kolektura;
 import totolotek.system.Zakład;
+import totolotek.system.Kwota;
 import totolotek.wyjątki.LiczbaPozaZakresemException;
 
 public class GraczStałoliczbowy extends GraczRegularny {
     private List<Integer> ulubioneLiczby;
 
     public GraczStałoliczbowy(String imię, String nazwisko, String pesel, 
-                List<Kolektura> ulubioneKolektury, List<Integer> ulubioneLiczby) {
-        super(imię, nazwisko, pesel, ulubioneKolektury);
+                List<Kolektura> ulubioneKolektury, List<Integer> ulubioneLiczby,
+                Kwota początkowaKwota) {
+        super(imię, nazwisko, pesel, ulubioneKolektury, początkowaKwota);
         this.ulubioneLiczby = ulubioneLiczby;
         if (ulubioneLiczby.size() != Zakład.LICZBA_TYPOWANYCH_LICZB) {
             throw new LiczbaPozaZakresemException("Gracz stałoliczbowy musi mieć dokładnie 6 ulubionych liczb.");

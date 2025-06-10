@@ -1,6 +1,7 @@
 package test;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static totolotek.system.CentralaTotolotka.instancjaCentrali;
 
 import java.util.List;
 
@@ -10,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import totolotek.system.*;
 import totolotek.wyjątki.LiczbaPozaZakresemException;
+import totolotek.wyjątki.LosowanieJeszczeSięNieOdbyłoException;
 import totolotek.gracze.*;
 import totolotek.generator_liczb.TestowaMaszynaLosująca;
 
@@ -102,7 +104,8 @@ public class TestyTotolotka {
         void sprzedażZmieniaStanyISpodatek() {
             GraczStałoblankietowy gracz = new GraczStałoblankietowy(
                 "Test", "User", "000000000000", List.of(kolektura), 1,
-                new Blankiet(List.of(new Zakład(List.of(1,2,3,4,5,6), false)), 1)
+                new Blankiet(List.of(new Zakład(List.of(1,2,3,4,5,6), false)), 1), 
+                new Kwota(1000_00)
             );
             gracz.dodajŚrodki(new Kwota(5000));
             Kwota przedCentrala = centrala.podajŚrodkiCentrali();
@@ -124,9 +127,24 @@ public class TestyTotolotka {
         void sprzedażPrzyNiewystarczającychŚrodkach() {
             GraczStałoblankietowy poor = new GraczStałoblankietowy(
                 "Poor", "User", "111111111111", List.of(kolektura), 1,
-                new Blankiet(List.of(new Zakład(List.of(1,2,3,4,5,6), false)), 1)
+                new Blankiet(List.of(new Zakład(List.of(1,2,3,4,5,6), false)), 1),
+                new Kwota(0)
             );
             assertEquals(null, poor.kupKupon());
+        }
+
+        @Test
+        void testInstancjiCentrali() {
+            CentralaTotolotka c1 = new CentralaTotolotka(new Kwota(1000), budzet);
+            assertSame(c1, CentralaTotolotka.instancjaCentrali);
+            CentralaTotolotka c2 = new CentralaTotolotka(new Kwota(2000), budzet);
+            assertSame(c2, CentralaTotolotka.instancjaCentrali);
+        }
+
+        @Test
+        void testLosowanieDajWynikiBeforeThrows() {
+            Losowanie l = instancjaCentrali.utwórzLosowanie();
+            assertThrows(LosowanieJeszczeSięNieOdbyłoException.class, () -> l.dajWynikiLosowania());
         }
     }
 }

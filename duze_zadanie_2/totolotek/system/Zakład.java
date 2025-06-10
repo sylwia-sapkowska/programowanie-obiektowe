@@ -37,8 +37,8 @@ public class Zakład {
     }
 
     // Zwracamy kopię na wszelki wypadek, aby nie modyfikować oryginału
-    public Set<Integer> dajTypowaneLiczby() {
-        return Set.copyOf(typowaneLiczby); 
+    public List<Integer> dajTypowaneLiczby() {
+        return List.copyOf(typowaneLiczby); 
     }
     
     @Override

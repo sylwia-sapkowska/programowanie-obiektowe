@@ -12,10 +12,11 @@ public abstract class Gracz {
     protected Kwota środki;
     protected List<Kupon> kupony;
 
-    public Gracz(String imię, String nazwisko, String PESEL) {
+    public Gracz(String imię, String nazwisko, String PESEL, Kwota początkowaKwota) {
         this.imię = imię;
         this.nazwisko = nazwisko;
         this.PESEL = PESEL;
+        this.środki = początkowaKwota.kopia();
         this.środki = new Kwota(0);
         this.kupony = new ArrayList<>();
     }

@@ -14,8 +14,8 @@ public class GraczStałoblankietowy extends GraczRegularny {
 
     public GraczStałoblankietowy(String imię, String nazwisko, String pesel, 
                                   List<Kolektura> ulubioneKolektury, int częstotliwość,
-                                  Blankiet ulubionyBlankiet) {
-        super(imię, nazwisko, pesel, ulubioneKolektury);
+                                  Blankiet ulubionyBlankiet, Kwota początkowaKwota) {
+        super(imię, nazwisko, pesel, ulubioneKolektury, początkowaKwota);
         if (częstotliwość <= 0) {
             throw new LiczbaPozaZakresemException("Częstotliwość musi być większa niż 0.");
         }

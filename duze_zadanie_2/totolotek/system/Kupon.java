@@ -53,7 +53,7 @@ public class Kupon {
     }
 
     // Zwraca listę numerów losowań, na które jest kupon.
-    public List<Integer> dajListęLosowań() {
+    List<Integer> dajListęLosowań() {
         ArrayList<Integer> listaLosowań = new ArrayList<>();
         for (int i = 0; i < blankiet.dajLiczbęLosowań(); i++) {
             listaLosowań.add(numerPierwszegoLosowania + i);
@@ -96,7 +96,7 @@ public class Kupon {
     }
 
     // Zwracamy zakłady z blankietu
-    public List<Zakład> dajZakłady() {
+    List<Zakład> dajZakłady() {
         return List.copyOf(blankiet.dajZakłady());
     }
 

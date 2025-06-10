@@ -17,7 +17,7 @@ public class Losowanie {
     private final static Kwota KWOTA_PULI_IV = new Kwota(24_00);
     final static int LICZBA_PUL = 4; // liczba pul wygranych w Totolotku
     private final int idLosowania;
-    private List<Integer> wylosowaneLiczby;
+    private Zakład wylosowaneLiczby;
     // Lista zawierająca wszystkie poprawne zakłady, które zostały złożone na to losowanie.
     private List<Zakład> zakładyDoSprawdzenia;
     // Kwota wpłat zakładów w tym losowaniu, z odliczonym już podatkiem.
@@ -44,7 +44,7 @@ public class Losowanie {
     // losuje 6 zwycięskich liczb, sprawdza wszystkie zakłady, 
     // oblicza liczbę trafień w zakładach we wszystkich pulach
     void zróbLosowanie() {
-        this.wylosowaneLiczby = instancjaCentrali.generatorLiczb.losujSześćLiczb();
+        this.wylosowaneLiczby = new Zakład(instancjaCentrali.generatorLiczb.losujSześćLiczb(), false);
         for (Zakład zakład : zakładyDoSprawdzenia) {
             int numerPuli = dajNumerPuli(zakład);
             if (numerPuli == 0) continue; // brak wygranej
@@ -58,24 +58,28 @@ public class Losowanie {
     // Jeśli pula ma więcej trafień niż 0 oraz brakuje, to brakująca kwota 
     // jest uzupełniana najpierw z budżetu centrali totolotka, a następnie z subwencji państwowej.
     // Kwota na nagrody jest uzupełniana o brakujące środki.
-    void uzupełnijŚrodkiNaPulę(int nrPuli, Kwota ileObecnie, Kwota minKwota, Kwota kwotaNaNagrody){
+    void uzupełnijŚrodkiNaPulę(int nrPuli, Kwota ileObecnie, Kwota minKwota, Kwota środkiNaNagrody){
         Pula pula = dajPulę(nrPuli);
-        if (pula.dajLiczbęTrafień() > 0 && ileObecnie.compareTo(minKwota) == -1) {
-            Kwota brakująceŚrodki = minKwota.różnica(ileObecnie);
-            instancjaCentrali.przekażŚrodki(brakująceŚrodki);
-            kwotaNaNagrody.dodaj(brakująceŚrodki);
-            ileObecnie = minKwota.kopia();
+        if (pula.dajLiczbęTrafień() == 0) {
+            // nikt nie wygrał nagrody w obrębie tej puli, więc możemy od razu przekazać zyski do centrali
+            instancjaCentrali.dajŚrodkiCentrali(ileObecnie);
+            pula.obliczWygraną(środkiNaNagrody);
+            return;
         }
+        pula.przekażŚrodki(ileObecnie);
+        if (ileObecnie.compareTo(minKwota) == -1) {
+            Kwota brakująceŚrodki = minKwota.różnica(ileObecnie);
+            instancjaCentrali.zabierzŚrodkiCentrali(brakująceŚrodki);
+            środkiNaNagrody.dodaj(brakująceŚrodki);
+            pula.przekażŚrodki(brakująceŚrodki);
+        } 
+        pula.obliczWygraną(środkiNaNagrody);
     }
 
     void obliczWygrane() {
         // Jeśli padła jakakolwiek szóstka, to środki z kumulacji z centrali są
         // doliczane do puli I w obecnym losowaniu.
-        if (dajPulę(1).dajLiczbęTrafień() > 0) {
-            // przekazujemy środki do puli I
-            dajPulę(1).przekażŚrodki(instancjaCentrali.oddajKumulację());
-        }
-        // Wyliczamy kolejne wielkości wygranych
+
         // 51% z wpłat idzie na środki na nagrody
         Kwota środkiNaNagrody = wpłatyZakładów.iloczyn(PROCENT_NA_NAGRODY).podziel(); 
         // Pozostałe 49% jest zyskiem centrali
@@ -85,24 +89,28 @@ public class Losowanie {
         // Przekazujemy środki do odpowiednich pul, wyliczamy wygrane (zaokrąglając w dół)
         // (zatem faktycznie przekazane środki mogą być większe niż faktycznie zostanie wypłacone)
         // Faktyczna kwota zostanie odjęta od wszystkich środków na wygrane.
-
         // I pula otrzymuje 44% z tych środków, II pula 8%
         Kwota środkiNaIPulę = środkiNaNagrody.iloczyn(MNOŻNIK_NA_PULĘ_I).podziel();
         Kwota środkiNaIIPulę = środkiNaNagrody.iloczyn(MNOŻNIK_NA_PULĘ_II).podziel();
+
+        // Jeśli było jakieś trafienie, to przekazujemy środki z kumulacji do puli I.
+        if (dajPulę(1).dajLiczbęTrafień() > 0) {
+            // przekazujemy środki do puli I
+            Kwota kumulacja = instancjaCentrali.oddajKumulację();
+            dajPulę(1).przekażŚrodki(kumulacja);
+            środkiNaNagrody.dodaj(kumulacja);    
+        }
+        
         uzupełnijŚrodkiNaPulę(1, środkiNaIPulę, MIN_KWOTA_PULI_I, środkiNaNagrody);
-        dajPulę(1).przekażŚrodkiObliczWygraną(środkiNaNagrody, środkiNaIPulę);
-        dajPulę(2).przekażŚrodkiObliczWygraną(środkiNaNagrody, środkiNaIIPulę);
+        uzupełnijŚrodkiNaPulę(2, środkiNaIIPulę, new Kwota(0), środkiNaNagrody);
 
         // Każdy w IV puli otrzymuje po 24 zł.
         Kwota środkiNaIVPulę = KWOTA_PULI_IV.iloczyn(dajPulę(4).dajLiczbęTrafień());
         uzupełnijŚrodkiNaPulę(4, środkiNaNagrody, środkiNaIVPulę, środkiNaNagrody);
-        dajPulę(4).przekażŚrodkiObliczWygraną(środkiNaNagrody, środkiNaIVPulę);
 
         // III pula otrzymuje pozostałe środki
         Kwota minimalneŚrodkiNaIIIPulę = MIN_KWOTA_PULI_III.iloczyn(dajPulę(3).dajLiczbęTrafień());
         uzupełnijŚrodkiNaPulę(3, środkiNaNagrody, minimalneŚrodkiNaIIIPulę, środkiNaNagrody);
-        // Wszystko co już zostało w środkach na nagrody, zostaje przekazane do III puli.
-        dajPulę(3).przekażŚrodkiObliczWygraną(środkiNaNagrody, środkiNaNagrody);
         
         // Pozostałości przekazujemy jako zyski centrali.
         instancjaCentrali.dajŚrodkiCentrali(środkiNaNagrody);
@@ -112,12 +120,12 @@ public class Losowanie {
     public String toString(){
         StringBuilder sb = new StringBuilder();
         sb.append("Losowanie nr ").append(idLosowania).append("\n");
-        if (wylosowaneLiczby == null || wylosowaneLiczby.isEmpty()) {
+        if (wylosowaneLiczby == null) {
             sb.append("Losowanie jeszcze się nie odbyło.");
         } else {
             // zamodelowac wylosowane liczby jako zakład(?)
             sb.append("Wyniki: ");
-            for (Integer liczba : wylosowaneLiczby) {
+            for (Integer liczba : wylosowaneLiczby.dajTypowaneLiczby()) {
                 sb.append(String.format("%2d ", liczba));
             }
             for (int i = 0; i<LICZBA_PUL; i++){
@@ -132,8 +140,9 @@ public class Losowanie {
 
     int dajNumerPuli(Zakład zakład) {
         int trafienia = 0;
+        List<Integer> szóstka = wylosowaneLiczby.dajTypowaneLiczby();
         for (Integer liczba : zakład.dajTypowaneLiczby()) {
-            if (wylosowaneLiczby.contains(liczba)) {
+            if (szóstka.contains(liczba)) {
                 trafienia++;
             }
         }
@@ -155,10 +164,10 @@ public class Losowanie {
     }
 
     public List<Integer> dajWynikiLosowania() {
-        if (wylosowaneLiczby == null || wylosowaneLiczby.isEmpty()) {
+        if (wylosowaneLiczby == null) {
             throw new LosowanieJeszczeSięNieOdbyłoException("Losowanie jeszcze się nie odbyło, ta metoda nie powinna była zostać wywołana.");
         }
-        return List.copyOf(wylosowaneLiczby); // Zwracamy kopię listy wylosowanych liczb
+        return wylosowaneLiczby.dajTypowaneLiczby(); // Zwracamy kopię listy wylosowanych liczb
     }
 
     public Kwota dajWielkośćPuli(int numerPuli) {
